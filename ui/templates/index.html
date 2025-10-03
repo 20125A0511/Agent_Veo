@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Generation Agent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-video me-2"></i>AI Video Generation Agent
+            </span>
+            <button class="btn btn-outline-light btn-sm" onclick="checkConfig()">
+                <i class="fas fa-cog me-1"></i>Configuration Status
+            </button>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Configuration Status Alert -->
+        <div id="configAlert" class="alert alert-info d-none" role="alert">
+            <h5 class="alert-heading">Service Configuration Status</h5>
+            <div id="configStatus"></div>
+        </div>
+
+        <!-- Main Form -->
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-magic me-2"></i>Generate AI Video</h5>
+            </div>
+            <div class="card-body">
+                <form id="videoForm">
+                    <div class="mb-3">
+                        <label for="prompt" class="form-label">Video Prompt</label>
+                        <textarea class="form-control" id="prompt" rows="3" 
+                                  placeholder="Describe the video you want to generate..."
+                                  required></textarea>
+                        <div class="form-text">Be descriptive! Example: "A serene beach at sunset with gentle waves and seagulls flying overhead"</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="duration" class="form-label">Duration (seconds)</label>
+                            <input type="number" class="form-control" id="duration" 
+                                   min="5" max="60" value="30">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="caption" class="form-label">Social Media Caption</label>
+                            <input type="text" class="form-control" id="caption" 
+                                   placeholder="Optional: Custom caption for posts">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="hashtags" class="form-label">Hashtags</label>
+                        <input type="text" class="form-control" id="hashtags" 
+                               placeholder="Enter hashtags separated by commas (e.g., ai, video, art)">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Post to Platforms</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input platform-check" type="checkbox" 
+                                   id="twitter" value="twitter">
+                            <label class="form-check-label" for="twitter">
+                                <i class="fab fa-twitter me-1"></i>Twitter/X
+                            </label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input platform-check" type="checkbox" 
+                                   id="instagram" value="instagram">
+                            <label class="form-check-label" for="instagram">
+                                <i class="fab fa-instagram me-1"></i>Instagram
+                            </label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input platform-check" type="checkbox" 
+                                   id="facebook" value="facebook">
+                            <label class="form-check-label" for="facebook">
+                                <i class="fab fa-facebook me-1"></i>Facebook
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="generateBtn">
+                            <i class="fas fa-play-circle me-2"></i>Generate & Post Video
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div id="progressSection" class="card shadow mt-4 d-none">
+            <div class="card-body">
+                <h5 class="card-title">Processing...</h5>
+                <div class="progress mb-3">
+                    <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" 
+                         role="progressbar" style="width: 0%"></div>
+                </div>
+                <div id="progressStatus" class="text-muted"></div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="mt-4 d-none">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-check-circle me-2"></i>Generation Complete!</h5>
+                </div>
+                <div class="card-body">
+                    <div id="videoPreview" class="mb-3"></div>
+                    <div id="postResults"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video History -->
+        <div class="card shadow mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Videos</h5>
+            </div>
+            <div class="card-body">
+                <div id="videoHistory" class="row"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal fade" id="errorModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i>Error</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="errorMessage"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
